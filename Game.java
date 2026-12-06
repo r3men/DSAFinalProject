@@ -22,6 +22,22 @@ public class Game {
         this.towers = towers;
     }
 
+    public int getHealth() {
+        return health;
+    }
+
+    public int getGold() {
+        return gold;
+    }
+
+    public int getTicks() {
+        return ticks;
+    }
+
+    public int getBoostTicks() {
+        return boostTicks;
+    }
+
     public boolean placeTower(int row, int col, int cost, String type) {
         boolean onPath = false;
         for (int[] waypoint : path) {
