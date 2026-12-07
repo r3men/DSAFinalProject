@@ -47,6 +47,7 @@ public class Game {
         }
         if (gold >= cost && !onPath) {
             towers.add(new Tower(row, col, cost, type));
+            gold -= cost;
             return true;
         }
         return false;
@@ -129,7 +130,7 @@ public class Game {
             Arrays.fill(row, '.');
         }
         for (int[] waypoint : path) {
-            grid[waypoint[0]][waypoint[1]] = '-';
+            grid[waypoint[0]][waypoint[1]] = '*';
         }
         int[] start = path.get(0);
         int[] end = path.get(path.size() - 1);

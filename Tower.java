@@ -13,6 +13,8 @@ public class Tower {
         this.col = col;
         this.cost = cost;
         this.type = type;
+        this.damage = 20;
+        this.range = 2;
     }
 
     public int getRow() {
@@ -45,7 +47,7 @@ public class Tower {
 
     public void upgrade() {
         level++;
-        damage++;
+        damage *= 1.5;
     }
 
     public boolean inRange(int row, int col) {
