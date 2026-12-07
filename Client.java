@@ -8,10 +8,10 @@ public class Client {
         int cost = 20;
         while (keepPlaying) {
             ArrayList<int[]> path = buildPath();
-            Queue<Enemy> waveQueue = buildWave(100, r);
+            Queue<Enemy> waveQueue = buildWave(20, r);
             ArrayList<Enemy> enemies = new ArrayList<>();
             ArrayList<Tower> towers = new ArrayList<>();
-            Game game = new Game(path, waveQueue, enemies, towers, 100, 100);
+            Game game = new Game(path, waveQueue, enemies, towers, 20, 100);
             System.out.println("A new game has been created.");
             int lastRound = 0;
             while (!game.isWon() && !game.isLost() && keepPlaying) {
@@ -170,7 +170,7 @@ public class Client {
         String[] enemyTypes = {"normal", "armored", "camo"};
         for (int i = 0; i < count; i++) {
             String type = enemyTypes[rng.nextInt(enemyTypes.length)];
-            int hp = 3 + rng.nextInt(20);
+            int hp = 3 + rng.nextInt(8);
             waveQueue.offer(new Enemy(hp, type));
         }
         return waveQueue;
