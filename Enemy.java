@@ -25,6 +25,10 @@ public class Enemy {
         hp -= damage;
     }
 
+    public void addHp(int hp) {
+        this.hp += hp;
+    }
+
     public boolean isDead() {
         return hp <= 0;
     }

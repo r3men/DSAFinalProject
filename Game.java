@@ -77,7 +77,9 @@ public class Game {
         ticks++;
         // Add new enemies from the waveQueue
         if (!waveQueue.isEmpty()) {
-            enemies.add(waveQueue.poll());
+            Enemy next = waveQueue.poll();
+            next.addHp(ticks / 5 * 2);
+            enemies.add(next);
         }
         // Simulate towers looking for enemies to target and hit
         int multiplier = (boostTicks > 0) ? 2 : 1;
@@ -112,7 +114,7 @@ public class Game {
     }
 
     public boolean isWon() {
-        return health > 0 && waveQueue.isEmpty();
+        return health > 0 && waveQueue.isEmpty() && enemies.isEmpty();
     }
 
     public boolean isLost() {
@@ -155,7 +157,7 @@ public class Game {
     }
 
     public boolean purchaseBoost() {
-        if (gold < 30) {
+        if (gold < 30 || boostTicks > 0) {
             return false;
         }
         gold -= 30;
