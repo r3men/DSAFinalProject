@@ -12,14 +12,16 @@ public class Game {
     private int gold;
     private int ticks;
     private int boostTicks;
+    private int towerCost;
 
-    public Game(ArrayList<int[]> path, Queue<Enemy> waveQueue, ArrayList<Enemy> enemies, ArrayList<Tower> towers, int health, int gold) {
+    public Game(ArrayList<int[]> path, Queue<Enemy> waveQueue, ArrayList<Enemy> enemies, ArrayList<Tower> towers, int health, int gold, int towerCost) {
         this.path = path;
         this.waveQueue = waveQueue;
         this.health = health;
         this.gold = gold;
         this.enemies = enemies;
         this.towers = towers;
+        this.towerCost = towerCost;
     }
 
     public int getHealth() {
@@ -39,22 +41,44 @@ public class Game {
     }
 
     public boolean placeTower(int row, int col, int cost, String type) {
-        boolean onPath = false;
+        int maxRow = 0, maxCol = 0;
+        for (int[] waypoint : path) {
+            maxRow = Math.max(maxRow, waypoint[0]);
+            maxCol = Math.max(maxCol, waypoint[1]);
+        }
+        if (row < 0 || row > maxRow || col < 0 || col > maxCol) {
+            System.out.println("You cannot place a tower there.");
+            return false;
+        }
+        if (gold < cost) {
+            System.out.println("You do not have enough gold at this time.");
+            return false;
+        }
+        if (!type.equals("normal") && !type.equals("armored") && !type.equals("camo")) {
+            System.out.println("You did not enter a valid tower type.");
+            return false;
+        }
         for (int[] waypoint : path) {
             if (waypoint[0] == row && waypoint[1] == col) {
-                onPath = true;
+                System.out.println("You cannot place a tower on the enemy path.");
+                return false;
             }
         }
-        if (gold >= cost && !onPath) {
-            towers.add(new Tower(row, col, cost, type));
-            gold -= cost;
-            return true;
+        for (int i = 0; i < towers.size(); i++) {
+            Tower t = towers.get(i);
+            if (t.getRow() == row && t.getCol() == col) {
+                System.out.println("There is already a tower located at the specified location.");
+                return false;
+            }
         }
-        return false;
+        towers.add(new Tower(row, col, cost, type));
+        gold -= cost;
+        return true;
     }
 
     public boolean sellTower(int index) {
         if (index < 0 || index >= towers.size()) {
+            System.out.println("No tower found at the specified index.");
             return false;
         }
         Tower t = towers.remove(index);
@@ -63,8 +87,17 @@ public class Game {
     }
 
     public boolean upgradeTower(int index) {
+        if (index >= towers.size() || index < 0) {
+            System.out.println("No tower found at the specified index.");
+            return false;
+        }
+        // Tower upgrade cost is equivalent to its level multiplied by the original cost (20).
+        int upgradeCost = towers.get(index).getLevel() * towerCost;
+        if (gold < upgradeCost) {
+            System.out.println("You currently do not have enough gold to upgrade this tower.");
+            return false;
+        }
         Tower t = towers.get(index);
-        int upgradeCost = t.getCost() * t.getLevel();
         if (gold >= upgradeCost) {
             gold -= upgradeCost;
             t.upgrade();
@@ -113,6 +146,7 @@ public class Game {
         }
     }
 
+    // A win happens once all enemies are eliminated and the user's health is above 0.
     public boolean isWon() {
         return health > 0 && waveQueue.isEmpty() && enemies.isEmpty();
     }
@@ -123,12 +157,14 @@ public class Game {
 
     public void printMap() {
         int maxRow = 0, maxCol = 0;
+        // Use a for loop to figure out the highest index for the row and column based on the waypoint path, and use the maxRow and maxCol to allocate enough space in the grid.
         for (int[] waypoint : path) {
             maxRow = Math.max(maxRow, waypoint[0]);
             maxCol = Math.max(maxCol, waypoint[1]);
         }
         char[][] grid = new char[maxRow + 1][maxCol + 1];
         for (char[] row : grid) {
+            // Initially fill the grid with rows of dots.
             Arrays.fill(row, '.');
         }
         for (int[] waypoint : path) {
@@ -142,6 +178,7 @@ public class Game {
             grid[t.getRow()][t.getCol()] = 't';
         }
         for (Enemy e : enemies) {
+            // Any cell that is the current position of an enemy should be filled with the lettter "e".
             int[] pos = path.get(e.getStep());
             grid[pos[0]][pos[1]] = 'e';
         }
@@ -157,11 +194,17 @@ public class Game {
     }
 
     public boolean purchaseBoost() {
-        if (gold < 30 || boostTicks > 0) {
+        if (gold < 30) {
+            System.out.println("You currently do not have enough gold to purchase a boost.");
+            return false;
+        }
+        if (boostTicks > 0) {
+            System.out.println("You may not purchase a boost at this time, since a boost is still active.");
             return false;
         }
         gold -= 30;
         boostTicks = 5;
+        System.out.println("A boost has been successfully activated for 5 ticks.");
         return true;
     }
 

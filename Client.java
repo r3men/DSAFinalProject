@@ -11,9 +11,11 @@ public class Client {
             Queue<Enemy> waveQueue = buildWave(50, r);
             ArrayList<Enemy> enemies = new ArrayList<>();
             ArrayList<Tower> towers = new ArrayList<>();
-            Game game = new Game(path, waveQueue, enemies, towers, 20, 100);
+            // Initialize game instance.
+            Game game = new Game(path, waveQueue, enemies, towers, 20, 100, cost);
             System.out.println("A new game has been created.");
             int lastRound = 0;
+            // Continue the game loop until the user wants to exit, the game is over, or the game is won.
             while (!game.isWon() && !game.isLost() && keepPlaying) {
                 clearScreen();
                 game.printMap();
@@ -37,6 +39,7 @@ public class Client {
                         for (int i = 0; i < enemies.size(); i++) {
                             Enemy e = enemies.get(i);
                             int[] pos = path.get(e.getStep());
+                            // Display enemy and respective attributes for user viewing.
                             System.out.println(i + ": " + e.getType() + " (HP " + e.getHp() + ") at (" + pos[0] + ", " + pos[1] + ")");
                         }
                         break;
@@ -48,53 +51,26 @@ public class Client {
                         System.out.print("Enter the type of tower you would like to place (Types available: normal, armored, camo): ");
                         String type = s.next();
                         acted = game.placeTower(row, col, cost, type);
-                        if (!acted) {
-                            if (game.getGold() < cost) {
-                                System.out.println("You currently do not have enough gold to place a new tower.");
-                            }
-                            else {
-                                System.out.println("You cannot place a tower there.");
-                            }
-                        }
                         break;
                     case 3:
                         for (int i = 0; i < towers.size(); i++) {
-                            System.out.println(i + ": " + towers.get(i).getType() + " at (" + towers.get(i).getRow() + ", " + towers.get(i).getCol() + ")");
+                            System.out.println(i + ": " + towers.get(i).getType() + " at (" + towers.get(i).getRow() + ", " + towers.get(i).getCol() + ") (Level " + towers.get(i).getLevel() + " )");
                         }
                         System.out.print("Enter the index for the tower to sell: ");
                         int index = s.nextInt();
                         acted = game.sellTower(index);
-                        if (!acted) {
-                            System.out.println("No tower found at the specified index.");
-                        }
                         break;
                     case 4:
+                        // Display current towers and respective indices for user viewing.
                         for (int i = 0; i < towers.size(); i++) {
-                            System.out.println(i + ": " + towers.get(i).getType() + " at (" + towers.get(i).getRow() + ", " + towers.get(i).getCol() + ")");
+                            System.out.println(i + ": " + towers.get(i).getType() + " at (" + towers.get(i).getRow() + ", " + towers.get(i).getCol() + ") (Level " + towers.get(i).getLevel() + " )");
                         }
                         System.out.print("Enter the index for the tower to upgrade: ");
                         int idx = s.nextInt();
                         acted = game.upgradeTower(idx);
-                        int upgradeCost = towers.get(idx).getLevel() * cost;
-                        if (!acted) {
-                            if (game.getGold() < upgradeCost) {
-                                System.out.println("You currently do not have enough gold to upgrade this tower.");
-                            }
-                            else {
-                                System.out.println("No tower found at the specified index.");
-                            }
-                        }
                         break;
                     case 5:
                         acted = game.purchaseBoost();
-                        if (!acted) {
-                            if (game.getBoostTicks() > 0) {
-                                System.out.println("You may not purchase a boost at this time, since a boost is still active.");
-                            }
-                            else {
-                                System.out.println("You currently do not have enough gold to purchase a boost.");
-                            }
-                        }
                         break;
                     case 6:
                         acted = true;
@@ -110,6 +86,7 @@ public class Client {
                         break;
                     }
                     if (acted) {
+                        // Only make the game tick when an action has been successfully completed.
                         game.tick();
                     }
                     System.out.print("Press Enter to continue...");
@@ -121,7 +98,6 @@ public class Client {
                     s.next();
                 }
             }
-
             if (game.isWon()) {
                 System.out.println("Congratulations, you successfully cleared all waves!");
             }
@@ -132,10 +108,7 @@ public class Client {
                 System.out.print("Would you like to play again? (y/n)");
                 keepPlaying = s.next().equalsIgnoreCase("y");
             }
-
-
         }
-        
     }
 
     public static ArrayList<int[]> buildPath() {
