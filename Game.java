@@ -28,22 +28,10 @@ public class Game {
         this.towerCost = towerCost;
     }
 
-    // Returns the amount of gold that the user has.
-
-    public int getGold() {
-        return gold;
-    }
-
     // Returns the number of ticks that have passed since the start.
 
     public int getTicks() {
         return ticks;
-    }
-
-    // Returns the number of boost ticks remaining.
-
-    public int getBoostTicks() {
-        return boostTicks;
     }
 
     // Simulates the action of placing a tower. A corresponding error message is printed depending on what criteria is not met for a specific tower to be placed. Returns true and subtracts gold if placing is successful, otherwise false.
@@ -110,12 +98,9 @@ public class Game {
             return false;
         }
         Tower t = towers.get(index);
-        if (gold >= upgradeCost) {
-            gold -= upgradeCost;
-            t.upgrade();
-            return true;
-        }
-        return false;
+        gold -= upgradeCost;
+        t.upgrade();
+        return true;
     }
 
     // Advances the game by one turn: spawns an enemy, lets towers attack, moves enemies, and applies damage and rewards.

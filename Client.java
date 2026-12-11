@@ -4,19 +4,18 @@ import java.util.*;
 
 public class Client {
 
-    // The main method that permits the launch of new game instances until the user exits the program or enters invalid input.
+    // The main method that permits the launch of new game instances until the user chooses to exit the program.
     public static void main(String[] args) {
         Scanner s = new Scanner(System.in);
         Random r = new Random();
         boolean keepPlaying = true;
-        int cost = 20;
         while (keepPlaying) {
             ArrayList<int[]> path = buildPath();
             Queue<Enemy> waveQueue = buildWave(50, r);
             ArrayList<Enemy> enemies = new ArrayList<>();
             ArrayList<Tower> towers = new ArrayList<>();
             // Initialize game instance.
-            Game game = new Game(path, waveQueue, enemies, towers, 20, 100, cost);
+            Game game = new Game(path, waveQueue, enemies, towers, 20, 100, 20);
             System.out.println("A new game has been created.");
             boolean endCurrentGame = false;
             int lastRound = 0;
@@ -53,7 +52,7 @@ public class Client {
                         int col = s.nextInt();
                         System.out.print("Enter the type of tower you would like to place (Types available: normal, armored, camo): ");
                         String type = s.next();
-                        acted = game.placeTower(row, col, cost, type);
+                        acted = game.placeTower(row, col, 20, type);
                         break;
                     case 3:
                         printTowers(towers);
