@@ -2,6 +2,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Queue;
 
+// Holds the state of one game and runs each tick: spawning, attacking, moving enemies, and checking wins or losses.
+
 public class Game {
 
     private ArrayList<int[]> path;
@@ -14,6 +16,8 @@ public class Game {
     private int boostTicks;
     private int towerCost;
 
+    // Constructor for creating a new game instance.
+
     public Game(ArrayList<int[]> path, Queue<Enemy> waveQueue, ArrayList<Enemy> enemies, ArrayList<Tower> towers, int health, int gold, int towerCost) {
         this.path = path;
         this.waveQueue = waveQueue;
@@ -24,21 +28,25 @@ public class Game {
         this.towerCost = towerCost;
     }
 
-    public int getHealth() {
-        return health;
-    }
+    // Returns the amount of gold that the user has.
 
     public int getGold() {
         return gold;
     }
 
+    // Returns the number of ticks that have passed since the start.
+
     public int getTicks() {
         return ticks;
     }
 
+    // Returns the number of boost ticks remaining.
+
     public int getBoostTicks() {
         return boostTicks;
     }
+
+    // Simulates the action of placing a tower. A corresponding error message is printed depending on what criteria is not met for a specific tower to be placed. Returns true and subtracts gold if placing is successful, otherwise false.
 
     public boolean placeTower(int row, int col, int cost, String type) {
         int maxRow = 0, maxCol = 0;
@@ -76,6 +84,8 @@ public class Game {
         return true;
     }
 
+    // Simulates the action of selling a tower. If the index inputted is not found, an error message will be displayed. Otherwise, the user is reimbursed with gold from selling the tower.
+
     public boolean sellTower(int index) {
         if (index < 0 || index >= towers.size()) {
             System.out.println("No tower found at the specified index.");
@@ -85,6 +95,8 @@ public class Game {
         gold += t.getCost() * t.getLevel();
         return true;
     }
+
+    // Simulates the action of upgrading a tower. If the action is not successful, a corresponding error message will be displayed and the method will return false. Otherwise, it will subtract gold from the user and return true.
 
     public boolean upgradeTower(int index) {
         if (index >= towers.size() || index < 0) {
@@ -105,6 +117,8 @@ public class Game {
         }
         return false;
     }
+
+    // Advances the game by one turn: spawns an enemy, lets towers attack, moves enemies, and applies damage and rewards.
 
     public void tick() {
         ticks++;
@@ -146,14 +160,19 @@ public class Game {
         }
     }
 
-    // A win happens once all enemies are eliminated and the user's health is above 0.
+    // A win happens once all enemies are eliminated and the user's health is above 0. Returns true if the criteria is met, otherwise false.
+
     public boolean isWon() {
         return health > 0 && waveQueue.isEmpty() && enemies.isEmpty();
     }
 
+    // A loss occurs when the user's health falls to 0 or below. Returns true if this is the case, otherwise false.
+
     public boolean isLost() {
         return health <= 0;
     }
+
+    // Prints the map of the grid, including the enemy path, alive enemies on the field, placed towers, and empty cells.
 
     public void printMap() {
         int maxRow = 0, maxCol = 0;
@@ -192,6 +211,8 @@ public class Game {
         System.out.println("Turn: " + ticks + " | " + "Health: " + health + " | " + "Gold: " + gold);
         System.out.println("Enemies currently alive: " + enemies.size());
     }
+
+    // Simulates the user purchasing a boost that increases global tower damage for 5 ticks. If the user does not have enough gold or a boost is still active, the action will fail and return false. Otherwise, it will return true and subtract gold.
 
     public boolean purchaseBoost() {
         if (gold < 30) {

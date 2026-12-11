@@ -1,6 +1,10 @@
+// Class responsible for running the program: it builds the path and wave, reads the player's menu choices and calls helper methods accordingly, and displays the game map after each tick.
+
 import java.util.*;
 
 public class Client {
+
+    // The main method that permits the launch of new game instances until the user exits the program or enters invalid input.
     public static void main(String[] args) {
         Scanner s = new Scanner(System.in);
         Random r = new Random();
@@ -14,9 +18,10 @@ public class Client {
             // Initialize game instance.
             Game game = new Game(path, waveQueue, enemies, towers, 20, 100, cost);
             System.out.println("A new game has been created.");
+            boolean endCurrentGame = false;
             int lastRound = 0;
             // Continue the game loop until the user wants to exit, the game is over, or the game is won.
-            while (!game.isWon() && !game.isLost() && keepPlaying) {
+            while (!game.isWon() && !game.isLost() && !endCurrentGame) {
                 clearScreen();
                 game.printMap();
                 int round = game.getTicks() / 5 + 1;
@@ -31,9 +36,7 @@ public class Client {
                     choice = s.nextInt();
                     switch (choice) {
                     case 0:
-                        for (int i = 0; i < towers.size(); i++) {
-                            System.out.println("Level " + towers.get(i).getLevel() + " " + towers.get(i).getType() + " at (" + towers.get(i).getRow() + ", " + towers.get(i).getCol() + ")");
-                        }
+                        printTowers(towers);
                         break;
                     case 1:
                         for (int i = 0; i < enemies.size(); i++) {
@@ -53,18 +56,13 @@ public class Client {
                         acted = game.placeTower(row, col, cost, type);
                         break;
                     case 3:
-                        for (int i = 0; i < towers.size(); i++) {
-                            System.out.println(i + ": " + towers.get(i).getType() + " at (" + towers.get(i).getRow() + ", " + towers.get(i).getCol() + ") (Level " + towers.get(i).getLevel() + " )");
-                        }
+                        printTowers(towers);
                         System.out.print("Enter the index for the tower to sell: ");
                         int index = s.nextInt();
                         acted = game.sellTower(index);
                         break;
                     case 4:
-                        // Display current towers and respective indices for user viewing.
-                        for (int i = 0; i < towers.size(); i++) {
-                            System.out.println(i + ": " + towers.get(i).getType() + " at (" + towers.get(i).getRow() + ", " + towers.get(i).getCol() + ") (Level " + towers.get(i).getLevel() + " )");
-                        }
+                        printTowers(towers);
                         System.out.print("Enter the index for the tower to upgrade: ");
                         int idx = s.nextInt();
                         acted = game.upgradeTower(idx);
@@ -79,7 +77,7 @@ public class Client {
                         printInstructions();
                         break;
                     case 8:
-                        keepPlaying = false;
+                        endCurrentGame = true;
                         break;
                     default:
                         System.out.println("You did not enter a valid option, please try again.");
@@ -105,11 +103,13 @@ public class Client {
                 System.out.println("Unfortunately, too many enemies passed through to the end. Game over.");
             }
             if (keepPlaying) {
-                System.out.print("Would you like to play again? (y/n)");
+                System.out.print("Would you like to play again? (y/n) ");
                 keepPlaying = s.next().equalsIgnoreCase("y");
             }
         }
     }
+
+    // Constructs an ArrayList of integer arrays representing the waypoint path for enemies to follow as they spawn in.
 
     public static ArrayList<int[]> buildPath() {
         ArrayList<int[]> path = new ArrayList<>();
@@ -177,6 +177,8 @@ public class Client {
         return path;
     }
 
+    // Helper method for constructing a new wave of enemies with a random amount of health between 3 and 10. Enemies are stored in a queue, leaving the queue when they spawn into the map.
+
     public static Queue<Enemy> buildWave(int count, Random rng) {
         Queue<Enemy> waveQueue = new LinkedList<>();
         String[] enemyTypes = {"normal", "armored", "camo"};
@@ -188,6 +190,8 @@ public class Client {
         return waveQueue;
     }
 
+    // Helper method for printing the menu of actions that is displayed at the start of the game and after every action.
+
     public static void printMenu() {
         System.out.println("What would you like to do? Please type a number corresponding to a valid option.");
         System.out.println("0. Tower Lookup");
@@ -198,13 +202,24 @@ public class Client {
         System.out.println("5. Buy a boost");
         System.out.println("6. Wait until next tick");
         System.out.println("7. Read Instructions");
-        System.out.println("8. Exit Game");
+        System.out.println("8. End Current Game");
     }
+
+    // Helper method for printing information about the current towers that have been placed by the user.
+
+    public static void printTowers(ArrayList<Tower> towers) {
+        for (int i = 0; i < towers.size(); i++) {
+            Tower t = towers.get(i);
+            System.out.println(i + ": " + t.getType() + " at (" + t.getRow() + ", " + t.getCol() + ") (Level " + t.getLevel() + ")");
+        }
+    }
+
+    // Helper method for printing the instructions on how to play the game.
 
     public static void printInstructions() {
         System.out.println("=== HOW TO PLAY ===");
         System.out.println();
-        System.out.println("GOAL: Survive all 20 enemies in the wave. Enemies walk along the path.");
+        System.out.println("GOAL: Survive all 50 enemies in the wave. Enemies walk along the path.");
         System.out.println("If too many get through, you lose.");
         System.out.println();
         System.out.println("MAP SYMBOLS:");
@@ -236,6 +251,7 @@ public class Client {
         System.out.println("LOSE: Health reaches 0 or below.");
     }
 
+    // Clears the terminal screen using an ANSI escape code sequence.
 
     public static void clearScreen() {
         System.out.print("\033[H\033[2J\033[3J");
